@@ -307,6 +307,8 @@ def check(args):
         root = ROOTS[vault]; found = lambda rel, why: problems.append(f'[{vault}] {rel}: {why}')
         if not root.is_dir(): raise ValueError('Vault unavailable: ' + str(root))
         # Every file (attachments, archive and templates too) can be a link target.
+        # NFC on both sides: macOS/iCloud may store names decomposed while notes are composed.
+        key = lambda s: unicodedata.normalize('NFC', s).casefold()
         names, paths = set(), []
         for current, dirs, files in os.walk(root):
             dirs[:] = sorted(d for d in dirs if not d.startswith('.'))
@@ -315,8 +317,8 @@ def check(args):
                     and 'Index.md' not in files:
                 found(rel_dir.as_posix() + '/', 'section folder without Index.md')
             for f in files:
-                rel = (rel_dir / f).as_posix().casefold()
-                names.update((f.casefold(), f.casefold().removesuffix('.md'))); paths += [rel, rel.removesuffix('.md')]
+                rel = key((rel_dir / f).as_posix())
+                names.update((key(f), key(f).removesuffix('.md'))); paths += [rel, rel.removesuffix('.md')]
         for path in discover(root):
             doc = document(path, root, vault); rel = Path(doc['path']).as_posix()
             if path.name not in ('Index.md', 'README.md'):  # navigation pages need no verification metadata
@@ -329,7 +331,7 @@ def check(args):
                 except ValueError: found(rel, f'last-verified "{day}" is not a YYYY-MM-DD date')
             # Body only: frontmatter triggers are search text and may contain [[...]] syntax.
             for target in WIKILINK.findall(CODE.sub('', '\n'.join(doc['lines'][doc['body_start']:]))):
-                t = target.strip().casefold()
+                t = key(target.strip())
                 # Obsidian resolves a bare name anywhere, and a path by its end.
                 if t and t not in names and not any(x == t or x.endswith('/' + t) for x in paths):
                     found(rel, f'broken link [[{target.strip()}]]')

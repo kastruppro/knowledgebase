@@ -291,6 +291,13 @@ class RetrievalTests(unittest.TestCase):
         for expected in ('Bare.md: no frontmatter','Odd.md: status missing','NoDate.md: status verified without','BadDate.md: last-verified "2026-13-45"'):
             self.assertIn(expected,out)
 
+    def test_check_links_ignore_unicode_normalization(self):
+        # macOS/iCloud may store names decomposed (NFD) while the note text is composed (NFC).
+        nfc,nfd='Grundlæggende På','Grundlæggende På'.replace('å','å')
+        self.doc(nfd+'.md');self.doc('Ny Måde.md')
+        self.doc('Index.md',f'[[{nfc}]] [[{"Ny Måde".replace("å","å")}]]')
+        self.assertIn('No problems found',self.check(0))
+
     def test_check_reports_links_index_and_old_drafts(self):
         self.doc('Note.md','[[Missing Note]] `[[In Code]]`\n```\n[[Fenced]]\n```',extra='triggers:\n  - "[[In Frontmatter]]"\n')
         self.doc('Section/Article.md');(self.it/'_drafts/2000-01-01-old').mkdir(parents=True)
