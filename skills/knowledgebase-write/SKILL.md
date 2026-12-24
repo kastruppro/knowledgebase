@@ -87,7 +87,8 @@ user asked you to save that text.
    missing frontmatter or `Index.md`). Report other problems; do not fix them unasked.
 2. In a git vault, commit only your own changes. Leave out files that git ignores, and files
    that already had open changes in step 1 before you wrote to them, and tell the user which.
-   A move is one change: if either path must stay out, leave both out.
+   A move is one change: if either path must stay out, leave both out, and also the notes whose
+   links were rewritten for it.
    `add` names only files that exist (skip it if there are none). `commit` names those and, for
    a moved or deleted note, also the old path if git knew it:
 
