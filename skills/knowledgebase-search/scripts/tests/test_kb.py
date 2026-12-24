@@ -276,7 +276,7 @@ class RetrievalTests(unittest.TestCase):
         p=self.run_kb('check','--vault','it');self.assertEqual(p.returncode,rc,p.stdout+p.stderr);return p.stdout
 
     def test_check_clean_vault(self):
-        self.doc('Index.md','[[Note]] [[Topic/Index|Topic]]');self.doc('Note.md','![[pic.png]] [[#Heading]]')
+        self.doc('Index.md','[[Note]] [[Topic/Index|Topic]]\n\n| a |\n|---|\n| [[Note\\|the note]] |');self.doc('Note.md','![[pic.png]] [[#Heading]]')
         self.doc('Topic/Index.md');self.doc('Topic/Deep.md','[[Topic/Deep]] [[Deep#Part|alias]]')
         (self.it/'pic.png').write_bytes(b'');self.doc('_templates/T.md','[[{{title}}]]');self.doc('00 - Inbox/Raw.md','x')
         self.assertIn('No problems found',self.check(0))

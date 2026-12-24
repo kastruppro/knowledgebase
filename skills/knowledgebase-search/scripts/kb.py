@@ -334,10 +334,12 @@ def check(args):
                 except ValueError: found(rel, f'last-verified "{day}" is not a YYYY-MM-DD date')
             # Body only: frontmatter triggers are search text and may contain [[...]] syntax.
             for target in WIKILINK.findall(CODE.sub('', '\n'.join(doc['lines'][doc['body_start']:]))):
-                t = key(target.strip())
+                # Inside a table the pipe is written "\|", which leaves a backslash on the name.
+                target = target.rstrip('\\').strip()
+                t = key(target)
                 # Obsidian resolves a bare name anywhere, and a path by its end.
                 if t and t not in names and not any(x == t or x.endswith('/' + t) for x in paths):
-                    found(rel, f'broken link [[{target.strip()}]]')
+                    found(rel, f'broken link [[{target}]]')
         drafts = root / '_drafts'
         for d in sorted(drafts.iterdir()) if drafts.is_dir() else []:
             if d.name.startswith('.'): continue
