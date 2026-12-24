@@ -90,8 +90,9 @@ def allowed(path, root, archive=False, admin=False):
     try: resolved_relative = resolved.relative_to(root.resolve())
     except ValueError: return False
     for parts in (relative.parts, resolved_relative.parts):
-        if '_drafts' in parts or any(p.startswith('.') for p in parts): return False
-        if not admin and (any(p in EXCLUDED for p in parts) or parts[-1] in GUIDANCE): return False
+        folded = [p.casefold() for p in parts]
+        if '_drafts' in folded or any(p.startswith('.') for p in parts): return False
+        if not admin and (any(p in EXCLUDED for p in folded) or parts[-1] in GUIDANCE): return False
         if not archive and any(ARCHIVE.fullmatch(x) for x in parts[:-1]): return False
     return True
 
@@ -105,8 +106,8 @@ def discover(root, scope='', archive=False, admin=False):
     paths = []
     def fail(e): raise e
     for current, dirs, files in os.walk(target, onerror=fail):
-        dirs[:] = sorted(d for d in dirs if not d.startswith('.') and d != '_drafts' and
-                         (admin or d not in EXCLUDED) and (archive or not ARCHIVE.fullmatch(d)))
+        dirs[:] = sorted(d for d in dirs if not d.startswith('.') and d.casefold() != '_drafts' and
+                         (admin or d.casefold() not in EXCLUDED) and (archive or not ARCHIVE.fullmatch(d)))
         # File symlinks are skipped: they would show the same note twice.
         paths.extend(Path(current) / f for f in files if f.endswith('.md') and not os.path.islink(os.path.join(current, f)))
     return sorted((p for p in paths if allowed(p, root, archive, admin)), key=lambda p: str(p).casefold())

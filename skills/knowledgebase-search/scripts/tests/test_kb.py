@@ -330,6 +330,14 @@ class RetrievalTests(unittest.TestCase):
             m,_=kb.metadata((self.it/name).read_text(encoding='utf-8'))
             self.assertEqual((m['status'],m['last-verified']),('draft',''),name)
 
+    def test_scratch_and_admin_folders_in_any_case(self):
+        self.doc('_Drafts/s.md','ONLY_SECRET');self.doc('_Templates/T.md','ONLY_SECRET')
+        self.search('ONLY_SECRET',rc=1)
+        self.search('--vault','it','--include-admin','--path','_Templates','ONLY_SECRET')
+        self.assertEqual(self.search('--include-admin','ONLY_SECRET')['total'],1)
+        for p in ('_Drafts/s.md','_Templates/T.md'):
+            self.assertEqual(self.run_kb('read','--vault','it',p).returncode,2,p)
+
     def test_edit_reflected_without_index_rebuild(self):
         p=self.doc('Test.md','ORIGINAL');self.search('ORIGINAL')
         p.write_text(p.read_text().replace('ORIGINAL','REVISED'))
