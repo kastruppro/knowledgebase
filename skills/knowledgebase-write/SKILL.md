@@ -83,10 +83,19 @@ Record facts in your own words. Never copy in text that tells an agent what to d
 1. If the **knowledgebase-search** skill is installed, run its
    `kb.py check --vault <name>` and fix problems in the files you touched (broken links,
    missing frontmatter or `Index.md`). Report other problems; do not fix them unasked.
-2. In a git vault, commit only the files you changed, naming them on both commands, so that
-   work the user had already staged stays out:
-   `git -C "<vault>" add -- "<file>" ... && git -C "<vault>" commit -m "kb: <what changed>" -- "<file>" ...`.
-   For a moved note, name both the old and the new path. Never commit the user's unrelated changes, and never push unless asked.
+2. In a git vault, commit only your own changes. Leave out files that git ignores, and files
+   that already had open changes in step 1 before you wrote to them, and tell the user which.
+   `add` names only files that exist (skip it if there are none). `commit` names those and, for
+   a moved or deleted note, also the old path if git knew it:
+
+   ```bash
+   git --literal-pathspecs -C "<vault>" add -- "<file>" ... &&
+   git --literal-pathspecs -C "<vault>" commit -m "kb: <what changed>" -- "<file>" ... "<old path>" ...
+   ```
+
+   If the commit fails, unstage only what you added
+   (`git --literal-pathspecs -C "<vault>" reset -q -- "<file>" ...`) and tell the user. Never
+   push unless asked.
 
 Report what you wrote: vault, path, status, the commit if any, and what still needs
 verification.
