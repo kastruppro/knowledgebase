@@ -72,10 +72,27 @@ Offer this; it makes every agent edit reviewable (`git diff`) and undoable. Skip
 user declines or git is missing (macOS `xcode-select --install`, Debian/Ubuntu
 `sudo apt install git`, Windows `winget install Git.Git`).
 
+First check whether the folder is already in a repository:
+
 ```bash
-git -C "<vault>" rev-parse --git-dir 2>/dev/null || git -C "<vault>" init
-git -C "<vault>" add -A && git -C "<vault>" commit -m "Knowledge base scaffold"
+git -C "<vault>" rev-parse --git-dir
 ```
+
+If that fails there is none, so everything in the folder belongs to the first commit:
+
+```bash
+git -C "<vault>" init && git -C "<vault>" add -A && git -C "<vault>" commit -m "Knowledge base scaffold"
+```
+
+If it succeeds, the repository holds other work, possibly outside the vault folder. Commit only
+the files the setup created, naming each one on both commands, never `-A` or `.`:
+
+```bash
+git -C "<vault>" add -- "<file>" ... && git -C "<vault>" commit -m "Knowledge base scaffold" -- "<file>" ...
+```
+
+Leave out files that git ignores and files that existed before the setup, even if you added to
+them; tell the user which those are.
 
 The scaffold's `.gitignore` leaves out Obsidian's per-device workspace files. Never add a
 remote or push unless the user asks; a vault with private notes must not go to a public repo.
