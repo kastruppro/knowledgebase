@@ -358,6 +358,13 @@ class RetrievalTests(unittest.TestCase):
         (self.it/'_drafts').symlink_to(self.root/'outside')
         self.assertNotIn('private-name',self.check(0))
 
+    def test_check_never_follows_a_link_inside_the_drafts_folder(self):
+        (self.root/'outside').mkdir();os.utime(self.root/'outside',(0,0))
+        (self.it/'_drafts').mkdir()
+        (self.it/'_drafts/old-target').symlink_to(self.root/'outside')
+        (self.it/'_drafts/no-target').symlink_to(self.root/'missing')
+        self.assertNotIn('draft is',self.check(0))
+
     def test_edit_reflected_without_index_rebuild(self):
         p=self.doc('Test.md','ORIGINAL');self.search('ORIGINAL')
         p.write_text(p.read_text().replace('ORIGINAL','REVISED'))

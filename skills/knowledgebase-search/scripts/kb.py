@@ -348,7 +348,7 @@ def check(args):
         for d in sorted(x for f in drafts for x in f.iterdir()):
             if d.name.startswith('.'): continue
             try: made = date.fromisoformat(d.name[:10])
-            except ValueError: made = date.fromtimestamp(d.stat().st_mtime)
+            except ValueError: made = date.fromtimestamp(d.lstat().st_mtime)  # a link counts by its own age
             if (date.today() - made).days > 30:
                 found(d.parent.name + '/' + d.name, f'draft is {(date.today() - made).days} days old; review it with the user')
     print('\n'.join(problems) or 'No problems found.')
