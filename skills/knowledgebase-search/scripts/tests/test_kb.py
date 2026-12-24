@@ -322,6 +322,14 @@ class RetrievalTests(unittest.TestCase):
             outline=self.run_kb('read','--vault','it',name,'--outline').stdout
             self.assertIn('Warnings',outline,name);self.assertIn('Install',outline,name)
 
+    def test_note_from_a_template_has_no_verification_date(self):
+        templates=SCRIPT.parents[2]/'knowledgebase-setup/assets/vault/_templates'
+        for name in ('Article Template.md','Troubleshooting Template.md'):
+            text=(templates/name).read_text(encoding='utf-8')
+            (self.it/name).write_text(text.replace('{{title}}','New').replace('{{date}}',date.today().isoformat()),encoding='utf-8')
+            m,_=kb.metadata((self.it/name).read_text(encoding='utf-8'))
+            self.assertEqual((m['status'],m['last-verified']),('draft',''),name)
+
     def test_edit_reflected_without_index_rebuild(self):
         p=self.doc('Test.md','ORIGINAL');self.search('ORIGINAL')
         p.write_text(p.read_text().replace('ORIGINAL','REVISED'))
