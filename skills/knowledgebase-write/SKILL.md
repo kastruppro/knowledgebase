@@ -16,6 +16,9 @@ license: MIT
 Write only when the user asked for it, or when fixing a knowledge base article is clearly part
 of the task. Never touch `.obsidian/`.
 
+Never write passwords, tokens or keys, whatever the vault's rules say. Leave out host names, IP
+addresses and personal data unless the vault's rules allow them; use invented examples.
+
 ## Step 1 - Find the vault and its rules
 
 1. Vaults are listed in `~/.config/knowledgebase/vaults.json` (or the file in `KB_CONFIG`):
