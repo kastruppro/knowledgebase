@@ -18,5 +18,7 @@
 For authorized changes, read [_templates/Writing Guide.md](_templates/Writing%20Guide.md)
 once. It holds the frontmatter schema, templates, link and verification rules.
 
+Never write passwords, tokens or keys here.
+
 Do not modify `.obsidian/`. Move single articles through Obsidian so links are rewritten. Do
 not delete or promote other sessions' drafts.

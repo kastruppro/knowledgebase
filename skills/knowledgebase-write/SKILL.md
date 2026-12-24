@@ -26,7 +26,8 @@ addresses and personal data unless the vault's rules allow them; use invented ex
    fits the content. If there is no config, use the **knowledgebase-setup** skill.
 2. Read the vault's `AGENTS.md` once (or `CLAUDE.md` if there is no AGENTS.md), then the
    writing guide it links (usually `_templates/Writing Guide.md`). The vault's own rules win
-   over this skill: frontmatter, folders, language, link style and what must stay out.
+   over this skill: frontmatter, folders, language, link style and what must stay out (but never
+   passwords, tokens or keys).
 3. If the vault is a git repository (`git -C "<vault>" rev-parse --git-dir` succeeds), note
    `git status --short` before you write, so you commit only your own changes later.
 4. Before writing a new article, search for an existing one (the **knowledgebase-search**
