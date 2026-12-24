@@ -338,6 +338,12 @@ class RetrievalTests(unittest.TestCase):
         for p in ('_Drafts/s.md','_Templates/T.md'):
             self.assertEqual(self.run_kb('read','--vault','it',p).returncode,2,p)
 
+    def test_top_heading_after_prose_is_a_section(self):
+        (self.it/'Late.md').write_text('Opening prose.\n\n# Warnings\nNEVER DELETE RECOVERY KEYS\n## Install\n'+'setup text '*900+'\n')
+        self.assertIn('NEVER DELETE',self.run_kb('read','--vault','it','Late.md','--max-chars','2400').stdout)
+        self.assertIn('Warnings',self.run_kb('read','--vault','it','Late.md','--outline').stdout)
+        p=self.run_kb('read','--vault','it','Late.md','--section','Warnings');self.assertEqual(p.returncode,0,p.stderr)
+
     def test_edit_reflected_without_index_rebuild(self):
         p=self.doc('Test.md','ORIGINAL');self.search('ORIGINAL')
         p.write_text(p.read_text().replace('ORIGINAL','REVISED'))
