@@ -353,6 +353,11 @@ class RetrievalTests(unittest.TestCase):
         out=self.check(1)
         self.assertIn('broken link [[Guide\\]]',out);self.assertIn('1 problems',out)
 
+    def test_check_does_not_list_a_drafts_link_that_leaves_the_vault(self):
+        (self.root/'outside/2000-01-01-private-name').mkdir(parents=True)
+        (self.it/'_drafts').symlink_to(self.root/'outside')
+        self.assertNotIn('private-name',self.check(0))
+
     def test_edit_reflected_without_index_rebuild(self):
         p=self.doc('Test.md','ORIGINAL');self.search('ORIGINAL')
         p.write_text(p.read_text().replace('ORIGINAL','REVISED'))

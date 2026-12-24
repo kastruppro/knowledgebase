@@ -342,7 +342,9 @@ def check(args):
                 # Obsidian resolves a bare name anywhere, and a path by its end.
                 if t and t not in names and not any(x == t or x.endswith('/' + t) for x in paths):
                     found(rel, f'broken link [[{target}]]')
-        drafts = [f for f in root.iterdir() if f.name.casefold() == '_drafts' and f.is_dir()]
+        # A link that leaves the vault must not get the names on the other side listed.
+        drafts = [f for f in root.iterdir() if f.name.casefold() == '_drafts' and f.is_dir()
+                  and root.resolve() in f.resolve().parents]
         for d in sorted(x for f in drafts for x in f.iterdir()):
             if d.name.startswith('.'): continue
             try: made = date.fromisoformat(d.name[:10])
