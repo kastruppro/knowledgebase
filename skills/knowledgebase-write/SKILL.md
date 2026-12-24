@@ -78,9 +78,10 @@ Draft file:
 1. If the **knowledgebase-search** skill is installed, run its
    `kb.py check --vault <name>` and fix problems in the files you touched (broken links,
    missing frontmatter or `Index.md`). Report other problems; do not fix them unasked.
-2. In a git vault, commit only the files you changed, e.g.
-   `git -C "<vault>" add -- "<file>" ... && git -C "<vault>" commit -m "kb: <what changed>"`.
-   Never commit the user's unrelated changes, and never push unless asked.
+2. In a git vault, commit only the files you changed, naming them on both commands, so that
+   work the user had already staged stays out:
+   `git -C "<vault>" add -- "<file>" ... && git -C "<vault>" commit -m "kb: <what changed>" -- "<file>" ...`.
+   For a moved note, name both the old and the new path. Never commit the user's unrelated changes, and never push unless asked.
 
 Report what you wrote: vault, path, status, the commit if any, and what still needs
 verification.
