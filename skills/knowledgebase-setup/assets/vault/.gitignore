@@ -1,4 +1,6 @@
-# Obsidian per-device state; the rest of .obsidian/ (settings, plugins) is worth versioning.
+# Obsidian per-device state and files that can hold keys; other settings and plugins are versioned.
+.env
+.obsidian/plugins/*/data.json
 .obsidian/workspace*.json
 .obsidian/cache
 .trash/

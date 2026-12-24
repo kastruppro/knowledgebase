@@ -45,6 +45,8 @@ Ask in one message, offering defaults:
 
 ## Step 2 - Scaffold
 
+First list the files that are already in the folder, if any; step 3 needs that list.
+
 Set `SKILL_DIR` to the absolute directory of this loaded skill. Copy the scaffold without
 overwriting existing files (for an existing vault this only adds what is missing):
 
@@ -78,23 +80,34 @@ First check whether the folder is already in a repository:
 git -C "<vault>" rev-parse --git-dir
 ```
 
-If that fails there is none, so everything in the folder belongs to the first commit:
+If that fails there is no repository yet:
 
 ```bash
-git -C "<vault>" init && git -C "<vault>" add -A && git -C "<vault>" commit -m "Knowledge base scaffold"
+git -C "<vault>" init && git -C "<vault>" add -A -n
+```
+
+The second command only lists what a commit would take. For a folder that already had files,
+show the user that list first, put files that can hold keys (`.env`, key files, plugin settings
+such as `.obsidian/plugins/*/data.json`) in `.gitignore`, and list again. Then commit:
+
+```bash
+git -C "<vault>" add -A && git -C "<vault>" commit -m "Knowledge base scaffold"
 ```
 
 If it succeeds, the repository holds other work, possibly outside the vault folder. Commit only
-the files the setup created, naming each one on both commands, never `-A` or `.`:
+the files the setup created (those not on your list), naming each one on both commands, never
+`-A` or `.`:
 
 ```bash
-git -C "<vault>" add -- "<file>" ... && git -C "<vault>" commit -m "Knowledge base scaffold" -- "<file>" ...
+git --literal-pathspecs -C "<vault>" add -- "<file>" ... &&
+git --literal-pathspecs -C "<vault>" commit -m "Knowledge base scaffold" -- "<file>" ...
 ```
 
-Leave out files that git ignores and files that existed before the setup, even if you added to
-them; tell the user which those are.
+Leave out files that git ignores and files that were there before the setup, even if you added
+to them; tell the user which those are. If the commit fails, unstage only what you added
+(`git --literal-pathspecs -C "<vault>" reset -q -- "<file>" ...`) and tell the user.
 
-The scaffold's `.gitignore` leaves out Obsidian's per-device workspace files. Never add a
+The scaffold's `.gitignore` leaves out Obsidian's per-device files, plugin settings and `.env`. Never add a
 remote or push unless the user asks; a vault with private notes must not go to a public repo.
 On iCloud this is fine for one Mac with "Keep Downloaded" on; editing the same vault from
 two Macs can conflict inside `.git`. The Obsidian Git community plugin can commit
