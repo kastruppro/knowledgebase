@@ -15,7 +15,8 @@ EXCLUDED = {'_drafts', '_templates', '_prompts'}
 GUIDANCE = {'AGENTS.md', 'CLAUDE.md'}
 ARCHIVE = re.compile(r'(\d+\s*-\s*)?archive', re.I)  # "Archive", "90 - Archive"
 ROOTS, ABOUT, ALIASES = {}, {}, []
-WIKILINK = re.compile(r'!?\[\[([^\]|#^]*)[^\]]*\]\]')
+# Inside a table the alias pipe is written "\|"; only that backslash is not part of the name.
+WIKILINK = re.compile(r'!?\[\[([^\]|#^]*?)(?:\\?\|[^\]]*|[#^][^\]]*)?\]\]')
 # shortcut: a fence closes on the same marker only, good enough to skip example links in code.
 CODE = re.compile(r'^\s{0,3}(`{3,}|~{3,}).*?^\s{0,3}\1|`[^`\n]*`', re.M | re.S)
 INBOX = re.compile(r'(\d+\s*-\s*)?inbox', re.I)
@@ -336,8 +337,7 @@ def check(args):
                 except ValueError: found(rel, f'last-verified "{day}" is not a YYYY-MM-DD date')
             # Body only: frontmatter triggers are search text and may contain [[...]] syntax.
             for target in WIKILINK.findall(CODE.sub('', '\n'.join(doc['lines'][doc['body_start']:]))):
-                # Inside a table the pipe is written "\|", which leaves a backslash on the name.
-                target = target.rstrip('\\').strip()
+                target = target.strip()
                 t = key(target)
                 # Obsidian resolves a bare name anywhere, and a path by its end.
                 if t and t not in names and not any(x == t or x.endswith('/' + t) for x in paths):

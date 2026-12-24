@@ -348,6 +348,11 @@ class RetrievalTests(unittest.TestCase):
         (self.it/'_Drafts/2000-01-01-old').mkdir(parents=True)
         self.assertIn('_Drafts/2000-01-01-old: draft is',self.check(1))
 
+    def test_check_keeps_a_backslash_that_is_not_before_the_alias_pipe(self):
+        self.doc('Guide.md');self.doc('Index.md','[[Guide\\]] [[Guide\\|table alias]] [[Guide#Part\\|part]]')
+        out=self.check(1)
+        self.assertIn('broken link [[Guide\\]]',out);self.assertIn('1 problems',out)
+
     def test_edit_reflected_without_index_rebuild(self):
         p=self.doc('Test.md','ORIGINAL');self.search('ORIGINAL')
         p.write_text(p.read_text().replace('ORIGINAL','REVISED'))
