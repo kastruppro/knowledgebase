@@ -6,8 +6,9 @@ answers, and adds to as you work. Every article says whether it is verified, whe
 what, so the agent knows how far to trust it. The scripts upload nothing; what your agent reads
 from the notes is sent to the model you use.
 
-Works with Claude Code, Codex, Cursor, Gemini CLI, Antigravity, GitHub Copilot, OpenCode and
-any other agent that reads [Agent Skills](https://agentskills.io).
+Should work with Claude Code, Codex, Cursor, Gemini CLI, Antigravity, GitHub Copilot, OpenCode
+and any other agent that reads [Agent Skills](https://agentskills.io). No test inside a
+particular agent is recorded.
 
 ## Skills
 
