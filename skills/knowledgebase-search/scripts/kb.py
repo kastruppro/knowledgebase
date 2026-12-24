@@ -254,9 +254,12 @@ def read_doc(args):
     if doc['status'] != 'verified': print('UNVERIFIED material: use as a lead; verify claims before relying on them.')
     if args.full:
         print(doc['text']); return 0
-    hs = [h for h in doc['headings'] if h['level'] > 1]
+    # A lone top heading that opens the note is its title; several are ordinary sections.
+    tops = sum(h['level'] == 1 for h in doc['headings'])
+    hs = [h for i, h in enumerate(doc['headings']) if h['level'] > 1 or i or tops > 1]
+    top = min((h['level'] for h in hs), default=1)
     if args.outline:
-        output = '\n'.join(f"L{h['start']+1}-{h['end']}: {'  '*(h['level']-2)}{h['title']}" for h in hs)
+        output = '\n'.join(f"L{h['start']+1}-{h['end']}: {'  '*(h['level']-top)}{h['title']}" for h in hs)
     elif args.section:
         exact = [h for h in hs if normalize(args.section) == normalize(h['title'])]
         matches = exact or [h for h in hs if normalize(args.section) in normalize(h['title'])]

@@ -314,6 +314,14 @@ class RetrievalTests(unittest.TestCase):
         self.assertIn('Old.md: no frontmatter',self.check(1))
         p=self.run_kb('read','--vault','it','Old.md');self.assertEqual(p.returncode,0,p.stderr)
 
+    def test_later_top_level_headings_are_sections(self):
+        for name,first in (('One.md','# Install'),('Two.md','# Title\n## Install')):
+            (self.it/name).write_text(first+'\n'+'setup text '*900+'\n# Warnings\nNEVER DELETE RECOVERY KEYS\n')
+            preview=self.run_kb('read','--vault','it',name,'--max-chars','2400').stdout
+            self.assertIn('NEVER DELETE RECOVERY KEYS',preview,name)
+            outline=self.run_kb('read','--vault','it',name,'--outline').stdout
+            self.assertIn('Warnings',outline,name);self.assertIn('Install',outline,name)
+
     def test_edit_reflected_without_index_rebuild(self):
         p=self.doc('Test.md','ORIGINAL');self.search('ORIGINAL')
         p.write_text(p.read_text().replace('ORIGINAL','REVISED'))
