@@ -113,7 +113,7 @@ def discover(root, scope='', archive=False, admin=False):
 
 
 def document(path, root, vault, text=None):
-    if text is None: text = path.read_text(encoding='utf-8-sig')
+    if text is None: text = path.read_text(encoding='utf-8-sig', errors='replace')
     meta, start = metadata(text); lines = text.splitlines()
     hs = headings(lines, start)
     title = meta.get('title') or next((h['title'] for h in hs if h['level'] == 1), path.stem)
@@ -210,7 +210,7 @@ def search(args):
     for vault in vaults:
         root = ROOTS[vault]
         for path in discover(root, args.path, archived, args.include_admin):
-            text = path.read_text(encoding='utf-8-sig'); rel = str(path.relative_to(root))
+            text = path.read_text(encoding='utf-8-sig', errors='replace'); rel = str(path.relative_to(root))
             # Cheap rejection before parsing headings and metadata; folder and file names count.
             if mode == 'terms' and any(term_groups):
                 candidate = unicodedata.normalize('NFKC', text + ' ' + rel).casefold()

@@ -307,6 +307,13 @@ class RetrievalTests(unittest.TestCase):
         self.assertIn('Section/: section folder without Index.md',out)
         self.assertIn('2000-01-01-old: draft is',out);self.assertNotIn('-new',out)
 
+    def test_non_utf8_note_does_not_stop_search_or_check(self):
+        self.doc('Good.md','needle')
+        (self.it/'Old.md').write_bytes('# Old\nneedle caf\u00e9\n'.encode('latin-1'))
+        self.assertEqual(self.search('needle')['total'],2)
+        self.assertIn('Old.md: no frontmatter',self.check(1))
+        p=self.run_kb('read','--vault','it','Old.md');self.assertEqual(p.returncode,0,p.stderr)
+
     def test_edit_reflected_without_index_rebuild(self):
         p=self.doc('Test.md','ORIGINAL');self.search('ORIGINAL')
         p.write_text(p.read_text().replace('ORIGINAL','REVISED'))
