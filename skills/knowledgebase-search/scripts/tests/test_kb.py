@@ -344,6 +344,10 @@ class RetrievalTests(unittest.TestCase):
         self.assertIn('Warnings',self.run_kb('read','--vault','it','Late.md','--outline').stdout)
         p=self.run_kb('read','--vault','it','Late.md','--section','Warnings');self.assertEqual(p.returncode,0,p.stderr)
 
+    def test_check_finds_old_drafts_whatever_the_letter_case(self):
+        (self.it/'_Drafts/2000-01-01-old').mkdir(parents=True)
+        self.assertIn('_Drafts/2000-01-01-old: draft is',self.check(1))
+
     def test_edit_reflected_without_index_rebuild(self):
         p=self.doc('Test.md','ORIGINAL');self.search('ORIGINAL')
         p.write_text(p.read_text().replace('ORIGINAL','REVISED'))

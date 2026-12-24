@@ -342,13 +342,13 @@ def check(args):
                 # Obsidian resolves a bare name anywhere, and a path by its end.
                 if t and t not in names and not any(x == t or x.endswith('/' + t) for x in paths):
                     found(rel, f'broken link [[{target}]]')
-        drafts = root / '_drafts'
-        for d in sorted(drafts.iterdir()) if drafts.is_dir() else []:
+        drafts = [f for f in root.iterdir() if f.name.casefold() == '_drafts' and f.is_dir()]
+        for d in sorted(x for f in drafts for x in f.iterdir()):
             if d.name.startswith('.'): continue
             try: made = date.fromisoformat(d.name[:10])
             except ValueError: made = date.fromtimestamp(d.stat().st_mtime)
             if (date.today() - made).days > 30:
-                found('_drafts/' + d.name, f'draft is {(date.today() - made).days} days old; review it with the user')
+                found(d.parent.name + '/' + d.name, f'draft is {(date.today() - made).days} days old; review it with the user')
     print('\n'.join(problems) or 'No problems found.')
     if problems: print(f'{len(problems)} problems. Nothing was changed.')
     return 1 if problems else 0
