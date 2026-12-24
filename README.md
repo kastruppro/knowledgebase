@@ -3,7 +3,8 @@
 Agent skills for building your own knowledge base: a local folder of Markdown notes (an
 [Obsidian](https://obsidian.md) vault, or any folder) that your AI agent searches before it
 answers, and adds to as you work. Every article says whether it is verified, when, and against
-what, so the agent knows how far to trust it. Nothing leaves your machine.
+what, so the agent knows how far to trust it. The scripts upload nothing; what your agent reads
+from the notes is sent to the model you use.
 
 Works with Claude Code, Codex, Cursor, Gemini CLI, Antigravity, GitHub Copilot, OpenCode and
 any other agent that reads [Agent Skills](https://agentskills.io).
@@ -85,8 +86,10 @@ name and a one-line description the agent uses to pick the right one.
 
 ## Privacy
 
-The skills read and write only the folders you register. Nothing is uploaded. Keep vaults with
-private content out of public repositories.
+The skills work on the folders you register and keep the list in
+`~/.config/knowledgebase/vaults.json`. The scripts upload nothing, but what your agent reads from
+the notes is sent to the model you use, and a vault in a synced folder such as iCloud is stored by
+that service. Keep vaults with private content out of public repositories.
 
 ## Repository layout
 
