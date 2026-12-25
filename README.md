@@ -102,9 +102,12 @@ the vault in git if you want to review those edits.
 ## Privacy
 
 The skills work on the folders you register and keep the list in
-`~/.config/knowledgebase/vaults.json`. The scripts upload nothing, but what your agent reads from
-the notes is sent to the model you use, and a vault in a synced folder such as iCloud is stored by
-that service. Keep vaults with private content out of public repositories.
+`~/.config/knowledgebase/vaults.json`. If you ask for it, `knowledgebase-setup` also adds a marked
+block to your agent's global instructions (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
+`~/.gemini/GEMINI.md`) and, if you agree, adds the vault path to `~/.claude/settings.json` or
+`~/.codex/config.toml`. The scripts upload nothing, but what your agent reads from the notes is sent
+to the model you use, and a vault in a synced folder such as iCloud is stored by that service. Keep
+vaults with private content out of public repositories.
 
 ## Repository layout
 
