@@ -74,10 +74,18 @@ save a new finding somewhere else. For the agent to check the knowledge base and
 date every time, say **"Always use my knowledge base"**. The `knowledgebase-setup` skill then adds
 [a short marked block](skills/knowledgebase-setup/assets/standing-instructions.md) to your agent's
 global instructions (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`), with your
-consent. Delete the block to undo it.
+consent. To undo it, delete the block with both markers, and the vault path if you let setup add it
+to the agent's settings file.
 
-With the block, the agent writes to your vaults without asking and tells you what it wrote. Keep
-the vault in git if you want to review those edits.
+The `knowledgebase-write` skill can save new findings, and commit them in a git vault, without
+asking, also without the block. The block makes it happen more reliably. The agent tells you what it
+wrote. Keep the vault in git if you want to review those edits, and leave that skill out if you
+don't want this.
+
+**Vaults made with 0.1.0:** their `_templates/Writing Guide.md` puts unverified notes in `_drafts/`,
+where search does not look. To make them searchable, replace the points under "What goes in" with
+those in the [new guide](skills/knowledgebase-setup/assets/vault/_templates/Writing%20Guide.md), and
+keep your own line about what stays out.
 
 ## Config
 

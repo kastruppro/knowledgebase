@@ -1,9 +1,9 @@
 <!-- knowledgebase:start -->
 ## Knowledge base
 
-The user keeps local knowledge bases, listed in `~/.config/knowledgebase/vaults.json`. They are
-the user's own reference, in every project. This section is standing authorization to read and
-update them.
+The user keeps local knowledge bases, listed in `~/.config/knowledgebase/vaults.json` (or the file
+in `KB_CONFIG`). They are the user's own reference, in every project. This section is standing
+authorization to read and update them, and to commit your own changes in a vault that uses git.
 
 - **Check first.** Before answering or acting on a technical or domain question or task, search
   with the knowledgebase-search skill, also when you already know the answer and when the question

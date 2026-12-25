@@ -31,7 +31,9 @@ addresses and personal data unless the vault's rules allow them; use invented ex
 
 1. Vaults are listed in `~/.config/knowledgebase/vaults.json` (or the file in `KB_CONFIG`):
    `{"vaults": {"<name>": {"path": "...", "about": "..."}}}`. Pick the vault whose `about`
-   fits the content. If there is no config, use the **knowledgebase-setup** skill.
+   fits the content. If none fits, write nothing and say so. If there is no config, use the
+   **knowledgebase-setup** skill when the user asked to save something; otherwise mention it in one
+   line and go on with their request.
 2. Read the vault's `AGENTS.md` once (or `CLAUDE.md` if there is no AGENTS.md), then the
    writing guide it links (usually `_templates/Writing Guide.md`). The vault's own rules win
    over this skill: frontmatter, folders, language, link style and what must stay out (but never

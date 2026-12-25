@@ -26,7 +26,9 @@ python3 "$SKILL_DIR/scripts/kb.py" vaults
 
 Lists each configured vault with what it covers. Search the vault whose description fits the
 question, or all of them (the default) for cross-cutting questions. If it says "No vaults
-configured", use the **knowledgebase-setup** skill (or create the config it describes).
+configured" and the user asked for their knowledge base, use the **knowledgebase-setup** skill (or
+create the config it describes). If they did not ask for it, mention it in one line and go on with
+their request.
 
 ## Step 2 - Search, then read
 

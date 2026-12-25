@@ -5,8 +5,8 @@ description: >-
   maintain), or connect an existing vault or notes folder, and register it so the
   knowledgebase-search and knowledgebase-write skills find it. Use when the user says "set up
   a knowledge base", "create my KB", "make an Obsidian vault for my notes", "add my vault",
-  "connect my Obsidian vault", "opret en vidensbase", "tilføj min vault", when another
-  knowledgebase skill reports "No vaults configured", or when the user wants the agent to use
+  "connect my Obsidian vault", "opret en vidensbase", "tilføj min vault", when the user asks for
+  their knowledge base and no vault is configured, or when the user wants the agent to use
   the knowledge base automatically ("always check my KB", "my agent doesn't use my notes",
   "brug altid min vidensbase"). Scaffolds AGENTS.md, CLAUDE.md, a README, a writing guide,
   article templates, section folders with Index pages, _drafts and an archive, without
@@ -140,23 +140,35 @@ unless the user asks.
 
 A skill description only lets the agent decide for itself whether to load a skill, so it can
 skip the knowledge base. Instructions in the agent's global instructions file are loaded in
-every session. If the user only wants this step, skip the others.
+every session. If the user only wants this step, skip the others, but first check that a vault is
+registered and that the search and write skills are installed globally, not for one project only.
+If not, do that first.
 
 Offer to add [assets/standing-instructions.md](assets/standing-instructions.md), and show what it
-says. It lets the agent search and update the vaults without being asked. With the user's consent:
+says. It tells the agent to search and update the vaults, and commit its changes in a git vault,
+without being asked. The write skill can already do that on its own; the block makes it happen
+more reliably. With the user's consent:
 
 1. Find the global instructions file of each agent they use: Claude Code `~/.claude/CLAUDE.md`,
-   Codex `~/.codex/AGENTS.md`, Gemini CLI `~/.gemini/GEMINI.md`. For any other agent, use its
-   global rules setting, or give the user the text to paste.
+   Codex `~/.codex/AGENTS.md`, Gemini CLI `~/.gemini/GEMINI.md`. `$CLAUDE_CONFIG_DIR` replaces
+   `~/.claude` and `$CODEX_HOME` replaces `~/.codex` when set, here and in point 5. Codex reads
+   `AGENTS.override.md` instead when that file exists and is not empty. For any other agent, use
+   its global rules setting, or give the user the text to paste.
 2. Create the file if it is missing, and keep everything already in it. Edit a symlink's target
    in place. Files that resolve to the same target get one block.
-3. If the block's markers are already there, replace the text between them. Otherwise append the
-   whole file, markers included.
-4. Tell the user the change takes effect in new sessions, and that deleting the block undoes it.
+3. If the file has neither of the block's markers, append the whole asset, markers included. If it
+   has exactly one start marker followed by one end marker, replace the text between them. In any
+   other case change nothing and show the user the lines with markers.
+4. Tell the user the change takes effect in new sessions. To undo it, delete the block with both
+   markers, and the vault path from point 5 if it was added.
 5. A vault is outside the project folder, so the agent's permissions may stop or prompt on writes.
    Say so, and offer to add the vault path: Claude Code `permissions.additionalDirectories` in
    `~/.claude/settings.json`, Codex `writable_roots` under `[sandbox_workspace_write]` in
-   `~/.codex/config.toml`. This is the user's choice; change it only if they agree.
+   `~/.codex/config.toml`. This is the user's choice; change it only if they agree. Add only the
+   vault's own path, to the existing list or table, and keep everything else. If the file does not
+   parse before the edit, leave it alone; if it does not parse after, restore it. Tell the user
+   either way. Some prompts remain: Claude Code still asks before edits in its default mode, and
+   Codex keeps `.git` read-only, so a commit in the vault may need approval.
 
 ## Step 6 - Tell the user
 
