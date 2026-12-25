@@ -142,7 +142,8 @@ A skill description only lets the agent decide for itself whether to load a skil
 skip the knowledge base. Instructions in the agent's global instructions file are loaded in
 every session. If the user only wants this step, skip the others, but first check that a vault is
 registered and that the search and write skills are installed globally, not for one project only.
-If not, do that first.
+If not, do that first. If the user left the write skill out on purpose, don't install it, and
+add the block without its "Capture what is new" point and without the permission to update and commit.
 
 Offer to add [assets/standing-instructions.md](assets/standing-instructions.md), and show what it
 says. It tells the agent to search and update the vaults, and commit its changes in a git vault,
