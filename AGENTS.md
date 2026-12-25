@@ -18,6 +18,7 @@ skills/<name>/SKILL.md                     one folder per skill; `name` in front
 skills/knowledgebase-search/scripts/kb.py  the only code: search, read, check; never writes (stdlib, Python 3.9+)
 skills/knowledgebase-search/scripts/tests/ unittest suite with throwaway vaults
 skills/knowledgebase-setup/assets/vault/   scaffold copied into a new vault (AGENTS.md, templates)
+skills/knowledgebase-setup/assets/standing-instructions.md  block for the agent's global instructions
 .claude-plugin/plugin.json                 Claude Code plugin "knowledgebase" (skills only)
 .claude-plugin/marketplace.json            marketplace "knowledgebase", one plugin, source "./"
 .codex-plugin/plugin.json                  Codex plugin manifest, skills -> ./skills/

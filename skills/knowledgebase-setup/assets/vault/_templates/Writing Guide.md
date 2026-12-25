@@ -13,8 +13,11 @@ The rules for adding and changing articles in this vault. Agents read this once 
 ## What goes in
 
 - Reusable knowledge: how-tos, reference, error codes, troubleshooting playbooks, scripts.
-- Only what was verified, as a full article. Unverified observations go in
-  `_drafts/<YYYY-MM-DD>-<topic>/notes.md` until verified or deleted. Guesses go nowhere.
+- Verified knowledge: a full article, `status: verified`.
+- Reusable but unverified reports: an article with `status: draft` and an empty
+  `last-verified`, saying who observed it and when. Search finds these and flags them.
+- Work in progress: `_drafts/<YYYY-MM-DD>-<topic>/notes.md`, which search does not find, until
+  verified or deleted. Guesses go nowhere.
 - {{What stays out and where it goes instead.}} Extract only the reusable pattern.
 
 ## Frontmatter (every article)

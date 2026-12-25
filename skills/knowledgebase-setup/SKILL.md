@@ -5,10 +5,12 @@ description: >-
   maintain), or connect an existing vault or notes folder, and register it so the
   knowledgebase-search and knowledgebase-write skills find it. Use when the user says "set up
   a knowledge base", "create my KB", "make an Obsidian vault for my notes", "add my vault",
-  "connect my Obsidian vault", "opret en vidensbase", "tilføj min vault", or when another
-  knowledgebase skill reports "No vaults configured". Scaffolds AGENTS.md, CLAUDE.md, a
-  README, a writing guide, article templates, section folders with Index pages, _drafts and
-  an archive, without overwriting anything that exists.
+  "connect my Obsidian vault", "opret en vidensbase", "tilføj min vault", when another
+  knowledgebase skill reports "No vaults configured", or when the user wants the agent to use
+  the knowledge base automatically ("always check my KB", "my agent doesn't use my notes",
+  "brug altid min vidensbase"). Scaffolds AGENTS.md, CLAUDE.md, a README, a writing guide,
+  article templates, section folders with Index pages, _drafts and an archive, without
+  overwriting anything that exists.
 license: MIT
 ---
 
@@ -104,7 +106,29 @@ out clean: fix what you scaffolded. For an existing vault, summarize what it rep
 (missing frontmatter, broken links, folders without `Index.md`, old drafts) and fix nothing
 unless the user asks.
 
-## Step 5 - Tell the user
+## Step 5 - Make it automatic
+
+A skill description only lets the agent decide for itself whether to load a skill, so it can
+skip the knowledge base. Instructions in the agent's global instructions file are loaded in
+every session. If the user only wants this step, skip the others.
+
+Offer to add [assets/standing-instructions.md](assets/standing-instructions.md), and show what it
+says. It lets the agent search and update the vaults without being asked. With the user's consent:
+
+1. Find the global instructions file of each agent they use: Claude Code `~/.claude/CLAUDE.md`,
+   Codex `~/.codex/AGENTS.md`, Gemini CLI `~/.gemini/GEMINI.md`. For any other agent, use its
+   global rules setting, or give the user the text to paste.
+2. Create the file if it is missing, and keep everything already in it. Edit a symlink's target
+   in place. Files that resolve to the same target get one block.
+3. If the block's markers are already there, replace the text between them. Otherwise append the
+   whole file, markers included.
+4. Tell the user the change takes effect in new sessions, and that deleting the block undoes it.
+5. A vault is outside the project folder, so the agent's permissions may stop or prompt on writes.
+   Say so, and offer to add the vault path: Claude Code `permissions.additionalDirectories` in
+   `~/.claude/settings.json`, Codex `writable_roots` under `[sandbox_workspace_write]` in
+   `~/.codex/config.toml`. This is the user's choice; change it only if they agree.
+
+## Step 6 - Tell the user
 
 - In Obsidian: "Open folder as vault", then Settings > Core plugins > Templates > template
   folder location = `_templates`, so new notes can start from the templates.

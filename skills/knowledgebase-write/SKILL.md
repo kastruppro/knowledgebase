@@ -2,19 +2,27 @@
 name: knowledgebase-write
 description: >-
   Add, correct and maintain articles in the user's own local Markdown knowledge base
-  (Obsidian vault) without losing verification evidence. Use when the user says "add this to
-  my knowledge base", "write this down in the KB", "document what we just found", "update the
-  KB article", "tilføj til vidensbasen", "skriv det ind i KB'en", "promote the draft", or when
-  a knowledge base article turned out wrong during the task. Verified findings become full
-  articles; unverified observations become dated drafts in _drafts/; superseded articles go to
-  the archive. Follows the vault's own AGENTS.md and writing guide.
+  (Obsidian vault) without losing verification evidence. Use as soon as reusable knowledge
+  comes up, even if nobody asked to save it: a fix, root cause, gotcha, workaround, error code
+  meaning or version-specific behaviour the user mentions or you discover, or an article that
+  turned out wrong or incomplete. Also use when the user says "add this to my knowledge base",
+  "write this down in the KB", "document what we just found", "update the KB article", "tilføj
+  til vidensbasen", "skriv det ind i KB'en", "promote the draft". Verified findings become
+  full articles, reusable unverified ones become searchable status: draft articles, and
+  superseded articles go to the archive. Follows the vault's own AGENTS.md and writing guide.
 license: MIT
 ---
 
 # Write to your knowledge base
 
-Write only when the user asked for it, or when fixing a knowledge base article is clearly part
-of the task. Never touch `.obsidian/`.
+Record reusable knowledge in the same turn it comes up, without waiting to be asked: a fix, root
+cause, gotcha, workaround, error code meaning or version-specific behaviour that the user stated,
+or that you established by testing or looking it up in this session. Finish the user's actual
+request as well, and say in one line what you wrote.
+
+Write nothing when the fact is already in the vault, is something you already knew and neither
+tested nor looked up, describes the user or their preferences, is one-off project state, or the
+user said not to save it. Never touch `.obsidian/`.
 
 ## Step 1 - Find the vault and its rules
 
@@ -34,7 +42,9 @@ of the task. Never touch `.obsidian/`.
 | What you have | Where it goes |
 |---------------|---------------|
 | Verified this session against an official source, and reusable | A full article in the right section folder, from the matching `_templates/` template, `status: verified`, `last-verified: <today>`, `verified-against: <product/version or source>` |
-| Observed but not verified, or still in progress | A draft: `_drafts/<YYYY-MM-DD>-<topic-slug>/notes.md` (format below) |
+| Reusable, reported by the user or observed by you, not checked against an official source | An article in the right section folder, `status: draft`, `last-verified` empty, saying who observed it and when. Search finds it and flags it as unverified. |
+| Adds to or contradicts a verified article, not checked against an official source | That article, under "Common pitfalls", labelled `Unverified report (<date>):`. Keep its `status` and `last-verified`. |
+| Work in progress, not yet reusable | A draft: `_drafts/<YYYY-MM-DD>-<topic-slug>/notes.md` (format below). Search does not find these. |
 | Speculation | Nothing. Do not record guesses as facts. |
 | Specific to one customer, client, person or project | Not in a general knowledge base. Keep only the reusable pattern; the specifics belong wherever the vault's rules say. |
 

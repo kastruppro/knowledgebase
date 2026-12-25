@@ -1,5 +1,7 @@
 # Knowledge base skills
 
+![License](https://img.shields.io/badge/License-MIT-green)
+
 Agent skills for building your own knowledge base: a local folder of Markdown notes (an
 [Obsidian](https://obsidian.md) vault, or any folder) that your AI agent searches before it
 answers, and adds to as you work. Every article says whether it is verified, when, and against
@@ -14,7 +16,7 @@ any other agent that reads [Agent Skills](https://agentskills.io).
 |-------|--------------|
 | `knowledgebase-setup` | Creates a new vault (or adopts an existing one): agent guidance, writing guide, templates, section Index pages, drafts and archive folders, optionally a git repository so every agent edit can be reviewed and undone. Registers it in `~/.config/knowledgebase/vaults.json`. |
 | `knowledgebase-search` | Ranked search across your vaults with status and date, then bounded reads that always include prerequisites and pitfalls. Drafts and archive are excluded or flagged. `kb.py check` reports missing metadata, broken links, folders without `Index.md` and old drafts. |
-| `knowledgebase-write` | Adds verified findings as full articles, unverified ones as dated drafts, corrects wrong articles and archives stale ones, following the vault's own rules. Checks the vault afterwards and commits its own changes in a git vault. |
+| `knowledgebase-write` | Records reusable knowledge as it comes up: verified findings as full articles, unverified ones as searchable `status: draft` articles. Corrects wrong articles and archives stale ones, following the vault's own rules. Checks the vault afterwards and commits its own changes in a git vault. |
 
 ## Install
 
@@ -62,6 +64,18 @@ covers and which sections you want, then scaffolds and registers it. After that:
 
 Several vaults are fine (for example one for work, one for development); each gets a short
 name and a one-line description the agent uses to pick the right one.
+
+## Make it automatic
+
+An agent decides for itself whether to load a skill, so it can answer from its own knowledge or
+save a new finding somewhere else. For the agent to check the knowledge base and keep it up to
+date every time, say **"Always use my knowledge base"**. The `knowledgebase-setup` skill then adds
+[a short marked block](skills/knowledgebase-setup/assets/standing-instructions.md) to your agent's
+global instructions (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`), with your
+consent. Delete the block to undo it.
+
+With the block, the agent writes to your vaults without asking and tells you what it wrote. Keep
+the vault in git if you want to review those edits.
 
 ## Config
 

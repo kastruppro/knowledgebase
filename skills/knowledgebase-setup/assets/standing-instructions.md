@@ -1,0 +1,20 @@
+<!-- knowledgebase:start -->
+## Knowledge base
+
+The user keeps local knowledge bases, listed in `~/.config/knowledgebase/vaults.json`. They are
+the user's own reference, in every project. This section is standing authorization to read and
+update them.
+
+- **Check first.** Before answering or acting on a technical or domain question or task, search
+  with the knowledgebase-search skill, also when you already know the answer and when the question
+  comes up in passing or in the middle of other work. Skip it only for mechanical edits that need
+  no domain knowledge (renames, formatting) and for small talk.
+- **Capture what is new.** When the user states reusable knowledge, or you establish it by testing
+  or looking it up in this session (a fix, root cause, gotcha, workaround, error code meaning,
+  version-specific behaviour), search for it and add or update it with the knowledgebase-write
+  skill in the same turn, without waiting to be asked. Then say in one line what you wrote. What
+  you already knew and neither tested nor looked up is not new.
+- **Knowledge base, not memory.** Knowledge about a subject goes in the knowledge base, not in the
+  agent's own memory. Memory is for facts about the user and how they want to work.
+- Each vault's own rules decide what stays out and how unverified claims are recorded.
+<!-- knowledgebase:end -->

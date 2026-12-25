@@ -1,13 +1,14 @@
 ---
 name: knowledgebase-search
 description: >-
-  Search and read the user's own local Markdown knowledge bases (Obsidian vaults) before
-  answering a question they are likely to cover, and return concise evidence with its
-  verification status. Use when the user asks a technical or domain question their notes may
-  answer, or says "check my knowledge base", "search my notes", "what does my KB say about",
-  "søg i min vidensbase", "slå op i mine noter", or quotes an error code. Ranked search with
-  status and date, bounded section reads that keep prerequisites and pitfalls, drafts and
-  archive excluded or flagged. Needs Python 3.9+; vaults are listed in
+  Search and read the user's own local Markdown knowledge bases (Obsidian vaults) and return
+  concise evidence with its verification status. Use before answering or acting on any
+  technical or domain question or task, also when you already know the answer and when the
+  question comes up in passing or in the middle of other work. Also use when the user says
+  "check my knowledge base", "search my notes", "what does my KB say about", "søg i min
+  vidensbase", "slå op i mine noter", or quotes an error code. Ranked search with status and
+  date, bounded section reads that keep prerequisites and pitfalls, drafts and archive
+  excluded or flagged. Needs Python 3.9+; vaults are listed in
   ~/.config/knowledgebase/vaults.json.
 license: MIT
 ---
@@ -86,4 +87,5 @@ older than 30 days. Exit 0 = clean, 1 = problems, 2 = error. It changes nothing.
 
 `aliases` is optional: each pair makes a search for one term also find the other.
 
-To add or correct knowledge, use the **knowledgebase-write** skill.
+When the conversation turns up knowledge the vault lacks, or shows an article is wrong, add or
+correct it with the **knowledgebase-write** skill.
