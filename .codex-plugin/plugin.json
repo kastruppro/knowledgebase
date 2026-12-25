@@ -18,7 +18,7 @@
   "interface": {
     "displayName": "Knowledge Base",
     "shortDescription": "Your own searchable Obsidian knowledge base",
-    "longDescription": "Set up a local Markdown/Obsidian knowledge base, let Codex search it before answering, and add verified articles or unverified drafts as you work. Everything stays on your machine.",
+    "longDescription": "Set up a local Markdown/Obsidian knowledge base, let Codex search it before answering, and add verified articles or unverified drafts as you work. The notes are local files; what Codex reads from them is sent to the model you use.",
     "developerName": "kastruppro",
     "category": "Productivity",
     "capabilities": [

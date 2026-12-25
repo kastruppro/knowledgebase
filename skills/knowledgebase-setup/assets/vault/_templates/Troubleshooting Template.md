@@ -6,7 +6,7 @@ tags:
   - platform/
   - type/troubleshooting
   - topic/
-last-verified: "{{date}}"
+last-verified: ""
 verified-against: ""
 status: draft
 ---

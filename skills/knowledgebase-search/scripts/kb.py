@@ -15,7 +15,8 @@ EXCLUDED = {'_drafts', '_templates', '_prompts'}
 GUIDANCE = {'AGENTS.md', 'CLAUDE.md'}
 ARCHIVE = re.compile(r'(\d+\s*-\s*)?archive', re.I)  # "Archive", "90 - Archive"
 ROOTS, ABOUT, ALIASES = {}, {}, []
-WIKILINK = re.compile(r'!?\[\[([^\]|#^]*)[^\]]*\]\]')
+# Inside a table the alias pipe is written "\|"; only that backslash is not part of the name.
+WIKILINK = re.compile(r'!?\[\[([^\]|#^]*?)(?:\\?\|[^\]]*|[#^][^\]]*)?\]\]')
 # shortcut: a fence closes on the same marker only, good enough to skip example links in code.
 CODE = re.compile(r'^\s{0,3}(`{3,}|~{3,}).*?^\s{0,3}\1|`[^`\n]*`', re.M | re.S)
 INBOX = re.compile(r'(\d+\s*-\s*)?inbox', re.I)
@@ -90,8 +91,9 @@ def allowed(path, root, archive=False, admin=False):
     try: resolved_relative = resolved.relative_to(root.resolve())
     except ValueError: return False
     for parts in (relative.parts, resolved_relative.parts):
-        if '_drafts' in parts or any(p.startswith('.') for p in parts): return False
-        if not admin and (any(p in EXCLUDED for p in parts) or parts[-1] in GUIDANCE): return False
+        folded = [p.casefold() for p in parts]
+        if '_drafts' in folded or any(p.startswith('.') for p in parts): return False
+        if not admin and (any(p in EXCLUDED for p in folded) or parts[-1] in GUIDANCE): return False
         if not archive and any(ARCHIVE.fullmatch(x) for x in parts[:-1]): return False
     return True
 
@@ -105,15 +107,15 @@ def discover(root, scope='', archive=False, admin=False):
     paths = []
     def fail(e): raise e
     for current, dirs, files in os.walk(target, onerror=fail):
-        dirs[:] = sorted(d for d in dirs if not d.startswith('.') and d != '_drafts' and
-                         (admin or d not in EXCLUDED) and (archive or not ARCHIVE.fullmatch(d)))
+        dirs[:] = sorted(d for d in dirs if not d.startswith('.') and d.casefold() != '_drafts' and
+                         (admin or d.casefold() not in EXCLUDED) and (archive or not ARCHIVE.fullmatch(d)))
         # File symlinks are skipped: they would show the same note twice.
         paths.extend(Path(current) / f for f in files if f.endswith('.md') and not os.path.islink(os.path.join(current, f)))
     return sorted((p for p in paths if allowed(p, root, archive, admin)), key=lambda p: str(p).casefold())
 
 
 def document(path, root, vault, text=None):
-    if text is None: text = path.read_text(encoding='utf-8-sig')
+    if text is None: text = path.read_text(encoding='utf-8-sig', errors='replace')
     meta, start = metadata(text); lines = text.splitlines()
     hs = headings(lines, start)
     title = meta.get('title') or next((h['title'] for h in hs if h['level'] == 1), path.stem)
@@ -210,7 +212,7 @@ def search(args):
     for vault in vaults:
         root = ROOTS[vault]
         for path in discover(root, args.path, archived, args.include_admin):
-            text = path.read_text(encoding='utf-8-sig'); rel = str(path.relative_to(root))
+            text = path.read_text(encoding='utf-8-sig', errors='replace'); rel = str(path.relative_to(root))
             # Cheap rejection before parsing headings and metadata; folder and file names count.
             if mode == 'terms' and any(term_groups):
                 candidate = unicodedata.normalize('NFKC', text + ' ' + rel).casefold()
@@ -254,9 +256,13 @@ def read_doc(args):
     if doc['status'] != 'verified': print('UNVERIFIED material: use as a lead; verify claims before relying on them.')
     if args.full:
         print(doc['text']); return 0
-    hs = [h for h in doc['headings'] if h['level'] > 1]
+    # A lone top heading that opens the note is its title; any other one is an ordinary section.
+    opening = next((i for i in range(doc['body_start'], len(doc['lines'])) if doc['lines'][i].strip()), None)
+    lone = sum(h['level'] == 1 for h in doc['headings']) == 1
+    hs = [h for h in doc['headings'] if not (lone and h['level'] == 1 and h['start'] == opening)]
+    top = min((h['level'] for h in hs), default=1)
     if args.outline:
-        output = '\n'.join(f"L{h['start']+1}-{h['end']}: {'  '*(h['level']-2)}{h['title']}" for h in hs)
+        output = '\n'.join(f"L{h['start']+1}-{h['end']}: {'  '*(h['level']-top)}{h['title']}" for h in hs)
     elif args.section:
         exact = [h for h in hs if normalize(args.section) == normalize(h['title'])]
         matches = exact or [h for h in hs if normalize(args.section) in normalize(h['title'])]
@@ -331,17 +337,20 @@ def check(args):
                 except ValueError: found(rel, f'last-verified "{day}" is not a YYYY-MM-DD date')
             # Body only: frontmatter triggers are search text and may contain [[...]] syntax.
             for target in WIKILINK.findall(CODE.sub('', '\n'.join(doc['lines'][doc['body_start']:]))):
-                t = key(target.strip())
+                target = target.strip()
+                t = key(target)
                 # Obsidian resolves a bare name anywhere, and a path by its end.
                 if t and t not in names and not any(x == t or x.endswith('/' + t) for x in paths):
-                    found(rel, f'broken link [[{target.strip()}]]')
-        drafts = root / '_drafts'
-        for d in sorted(drafts.iterdir()) if drafts.is_dir() else []:
+                    found(rel, f'broken link [[{target}]]')
+        # A link that leaves the vault must not get the names on the other side listed.
+        drafts = [f for f in root.iterdir() if f.name.casefold() == '_drafts' and f.is_dir()
+                  and root.resolve() in f.resolve().parents]
+        for d in sorted(x for f in drafts for x in f.iterdir()):
             if d.name.startswith('.'): continue
             try: made = date.fromisoformat(d.name[:10])
-            except ValueError: made = date.fromtimestamp(d.stat().st_mtime)
+            except ValueError: made = date.fromtimestamp(d.lstat().st_mtime)  # a link counts by its own age
             if (date.today() - made).days > 30:
-                found('_drafts/' + d.name, f'draft is {(date.today() - made).days} days old; review it with the user')
+                found(d.parent.name + '/' + d.name, f'draft is {(date.today() - made).days} days old; review it with the user')
     print('\n'.join(problems) or 'No problems found.')
     if problems: print(f'{len(problems)} problems. Nothing was changed.')
     return 1 if problems else 0

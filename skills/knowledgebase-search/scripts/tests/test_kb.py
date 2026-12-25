@@ -276,7 +276,7 @@ class RetrievalTests(unittest.TestCase):
         p=self.run_kb('check','--vault','it');self.assertEqual(p.returncode,rc,p.stdout+p.stderr);return p.stdout
 
     def test_check_clean_vault(self):
-        self.doc('Index.md','[[Note]] [[Topic/Index|Topic]]');self.doc('Note.md','![[pic.png]] [[#Heading]]')
+        self.doc('Index.md','[[Note]] [[Topic/Index|Topic]]\n\n| a |\n|---|\n| [[Note\\|the note]] |');self.doc('Note.md','![[pic.png]] [[#Heading]]')
         self.doc('Topic/Index.md');self.doc('Topic/Deep.md','[[Topic/Deep]] [[Deep#Part|alias]]')
         (self.it/'pic.png').write_bytes(b'');self.doc('_templates/T.md','[[{{title}}]]');self.doc('00 - Inbox/Raw.md','x')
         self.assertIn('No problems found',self.check(0))
@@ -306,6 +306,64 @@ class RetrievalTests(unittest.TestCase):
         self.assertIn('broken link [[Missing Note]]',out);self.assertNotIn('In Code',out);self.assertNotIn('Fenced',out);self.assertNotIn('In Frontmatter',out)
         self.assertIn('Section/: section folder without Index.md',out)
         self.assertIn('2000-01-01-old: draft is',out);self.assertNotIn('-new',out)
+
+    def test_non_utf8_note_does_not_stop_search_or_check(self):
+        self.doc('Good.md','needle')
+        (self.it/'Old.md').write_bytes('# Old\nneedle caf\u00e9\n'.encode('latin-1'))
+        self.assertEqual(self.search('needle')['total'],2)
+        self.assertIn('Old.md: no frontmatter',self.check(1))
+        p=self.run_kb('read','--vault','it','Old.md');self.assertEqual(p.returncode,0,p.stderr)
+
+    def test_later_top_level_headings_are_sections(self):
+        for name,first in (('One.md','# Install'),('Two.md','# Title\n## Install')):
+            (self.it/name).write_text(first+'\n'+'setup text '*900+'\n# Warnings\nNEVER DELETE RECOVERY KEYS\n')
+            preview=self.run_kb('read','--vault','it',name,'--max-chars','2400').stdout
+            self.assertIn('NEVER DELETE RECOVERY KEYS',preview,name)
+            outline=self.run_kb('read','--vault','it',name,'--outline').stdout
+            self.assertIn('Warnings',outline,name);self.assertIn('Install',outline,name)
+
+    def test_note_from_a_template_has_no_verification_date(self):
+        templates=SCRIPT.parents[2]/'knowledgebase-setup/assets/vault/_templates'
+        for name in ('Article Template.md','Troubleshooting Template.md'):
+            text=(templates/name).read_text(encoding='utf-8')
+            (self.it/name).write_text(text.replace('{{title}}','New').replace('{{date}}',date.today().isoformat()),encoding='utf-8')
+            m,_=kb.metadata((self.it/name).read_text(encoding='utf-8'))
+            self.assertEqual((m['status'],m['last-verified']),('draft',''),name)
+
+    def test_scratch_and_admin_folders_in_any_case(self):
+        self.doc('_Drafts/s.md','ONLY_SECRET');self.doc('_Templates/T.md','ONLY_SECRET')
+        self.search('ONLY_SECRET',rc=1)
+        self.search('--vault','it','--include-admin','--path','_Templates','ONLY_SECRET')
+        self.assertEqual(self.search('--include-admin','ONLY_SECRET')['total'],1)
+        for p in ('_Drafts/s.md','_Templates/T.md'):
+            self.assertEqual(self.run_kb('read','--vault','it',p).returncode,2,p)
+
+    def test_top_heading_after_prose_is_a_section(self):
+        (self.it/'Late.md').write_text('Opening prose.\n\n# Warnings\nNEVER DELETE RECOVERY KEYS\n## Install\n'+'setup text '*900+'\n')
+        self.assertIn('NEVER DELETE',self.run_kb('read','--vault','it','Late.md','--max-chars','2400').stdout)
+        self.assertIn('Warnings',self.run_kb('read','--vault','it','Late.md','--outline').stdout)
+        p=self.run_kb('read','--vault','it','Late.md','--section','Warnings');self.assertEqual(p.returncode,0,p.stderr)
+
+    def test_check_finds_old_drafts_whatever_the_letter_case(self):
+        (self.it/'_Drafts/2000-01-01-old').mkdir(parents=True)
+        self.assertIn('_Drafts/2000-01-01-old: draft is',self.check(1))
+
+    def test_check_keeps_a_backslash_that_is_not_before_the_alias_pipe(self):
+        self.doc('Guide.md');self.doc('Index.md','[[Guide\\]] [[Guide\\|table alias]] [[Guide#Part\\|part]]')
+        out=self.check(1)
+        self.assertIn('broken link [[Guide\\]]',out);self.assertIn('1 problems',out)
+
+    def test_check_does_not_list_a_drafts_link_that_leaves_the_vault(self):
+        (self.root/'outside/2000-01-01-private-name').mkdir(parents=True)
+        (self.it/'_drafts').symlink_to(self.root/'outside')
+        self.assertNotIn('private-name',self.check(0))
+
+    def test_check_never_follows_a_link_inside_the_drafts_folder(self):
+        (self.root/'outside').mkdir();os.utime(self.root/'outside',(0,0))
+        (self.it/'_drafts').mkdir()
+        (self.it/'_drafts/old-target').symlink_to(self.root/'outside')
+        (self.it/'_drafts/no-target').symlink_to(self.root/'missing')
+        self.assertNotIn('draft is',self.check(0))
 
     def test_edit_reflected_without_index_rebuild(self):
         p=self.doc('Test.md','ORIGINAL');self.search('ORIGINAL')
